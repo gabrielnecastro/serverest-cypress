@@ -1,0 +1,22 @@
+{
+  "name": "serverest-cypress",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "cypress run",
+    "cypress:open": "cypress open",
+    "cypress:run": "cypress run",
+    "report": "allure generate allure-results --output allure-report && allure open allure-report"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "allure": "^3.33.0",
+    "allure-cypress": "^3.16.0",
+    "allure-js-commons": "^3.16.0",
+    "cypress": "^16.5.0"
+  }
+}
