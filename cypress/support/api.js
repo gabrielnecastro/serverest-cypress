@@ -1,0 +1,23 @@
+export const apiRequest = (method, path, { body, token } = {}) => {
+  return cy.request({
+    method,
+    url: `${Cypress.expose("apiUrl")}${path}`,
+    body,
+    headers: token ? { Authorization: token } : {},
+    failOnStatusCode: false,
+  });
+};
+
+export const createUserAndLogin = (user) => {
+  return apiRequest("POST", "/usuarios", { body: user })
+    .then((response) => {
+      expect(response.status).to.eq(201);
+      return apiRequest("POST", "/login", {
+        body: { email: user.email, password: user.password },
+      });
+    })
+    .then((response) => {
+      expect(response.status).to.eq(200);
+      return response.body.authorization;
+    });
+};
