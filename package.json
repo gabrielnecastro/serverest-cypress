@@ -1,17 +1,20 @@
 {
   "name": "serverest-cypress",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Cypress API and E2E tests for ServeRest",
+  "private": true,
+  "author": "Gabriel Nunes e Castro",
+  "license": "ISC",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "cypress run --browser chrome",
+    "test:api": "cypress run --browser chrome --spec \"cypress/e2e/api/**/*.cy.js\"",
+    "test:frontend": "cypress run --browser chrome --spec \"cypress/e2e/frontend/**/*.cy.js\"",
     "cypress:open": "cypress open",
-    "cypress:run": "cypress run --browser chrome",
     "report": "allure generate allure-results --output allure-report && allure open allure-report"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
     "allure": "^3.33.0",
