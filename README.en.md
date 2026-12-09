@@ -80,6 +80,7 @@ cypress/
     ├── commands.js   # getByTestId, getAlert, visitAsLoggedUser
     ├── factories.js  # newUser, newAdministrator, newProduct
     └── messages.js   # API messages, kept exactly as ServeRest returns them
+bug-reports/          # One report per defect or improvement, with screenshots
 ```
 
 Spec files are numbered to match the tables below. The numbers only make the suite easier to read; no spec depends on another.
@@ -142,25 +143,35 @@ Spec files are numbered to match the tables below. The numbers only make the sui
 
 These came up during exploratory testing and while reading the frontend behavior. They are **documented here instead of automated**: a test that expects the correct behavior would always fail, and a test that expects the current behavior would approve the defect.
 
+Each item with a report has its own folder in [`bug-reports/`](bug-reports/), with steps to reproduce, expected and actual results, requests and screenshots.
+
+| ID | Title | Type | Severity | Priority |
+|----|-------|------|----------|----------|
+| [BUG-001](bug-reports/BUG-001-login-retry-sends-empty-credentials/) | Login retry sends empty credentials after failure | Defect | Medium | Medium |
+| [BUG-002](bug-reports/BUG-002-self-delete-warning-needs-second-click/) | Self-delete warning only appears on second click | Defect | Low | Low |
+| BUG-003 | User passwords stored and exposed in plain text | Defect | Critical | High |
+| [IMP-001](bug-reports/IMP-001-regular-user-can-open-admin-product-form/) | Regular user can open admin pages by URL | Improvement | — | Medium |
+| IMP-002 | Success alert is not announced to screen readers | Improvement | — | Low |
+
 ### Defects
 
-**1. Login form sends empty values after a failed attempt**
-On `/login`, enter a registered email and a wrong password and click **Entrar**: "Email e/ou senha inválidos" is shown, as expected. Click **Entrar** again without touching the fields: the app now shows "Email é obrigatório" and "Password é obrigatório", although both fields still display the typed values. The user has to retype both fields.
-*Likely cause:* after the error, the form resets its internal state but the inputs keep showing the old text, so the next submit sends empty values. The user and product registration forms use the same pattern and may have the same issue (not verified).
+**BUG-001. Login retry sends empty credentials after failure**
+On `/login`, enter a registered email and a wrong password and click **Entrar**: "Email e/ou senha inválidos" is shown, as expected. Click **Entrar** again without touching the fields: `POST /login` is sent with an empty body, the API returns 400 and the app shows "Email é obrigatório" and "Password é obrigatório", although both fields still display the typed values. The user has to retype both fields.
+*Likely cause:* after the error, the form resets its internal state but the inputs keep showing the old text. The user and product registration forms use the same pattern and may have the same issue (not verified).
 
-**2. "Excluir" in the admin user list only works on the second click**
-On `/admin/listarusuarios`, the first click on **Excluir** does nothing; the action only happens on the second click. Observed on the logged-in admin's own row, where the expected result is the message "Não é possível excluir o próprio usuário!".
+**BUG-002. Self-delete warning only appears on second click**
+On `/admin/listarusuarios`, the first click on **Excluir** in the logged-in admin's own row does nothing; the message "Não é possível excluir o próprio usuário!" only appears on the second click, even after reloading the page. On other users' rows, **Excluir** works on the first click.
+
+**BUG-003. User passwords stored and exposed in plain text**
+The admin user list shows every user's password, and `GET /usuarios` returns the `password` field in readable form, which means passwords are stored without hashing. ServeRest is a training app, but in a real product this would be a serious security flaw.
 
 ### Improvements
 
-**3. Regular users can open admin pages by URL**
-The frontend route guard only checks that a session token exists, not the user profile. A regular user who types `/admin/cadastrarprodutos` sees the admin form. No data can be changed, because the API returns 403 ("Rota exclusiva para administradores"), and that rule is covered by API scenario 2. Suggestion: redirect regular users who open an `/admin/*` route to `/home`.
+**IMP-001. Regular user can open admin pages by URL**
+The frontend route guard only checks that a session token exists, not the user profile. A regular user who types `/admin/cadastrarprodutos` sees the admin form and the admin menu. No data can be changed, because the API returns 403 ("Rota exclusiva para administradores"), and that rule is covered by API scenario 2. Suggestion: redirect regular users who open an `/admin/*` route to `/home`.
 
-**4. Success alert is not announced to screen readers**
+**IMP-002. Success alert is not announced to screen readers**
 Error alerts have `role="alert"`, but the success alert ("Cadastro realizado com sucesso") has no role, so screen readers don't announce it. Suggestion: add `role="status"`.
-
-**5. User passwords are shown in plain text**
-The admin user list shows every user's password, and `GET /usuarios` returns the `password` field. ServeRest is a training app, so this may be intentional, but in a real product it would be a security issue.
 
 ---
 

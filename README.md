@@ -80,6 +80,7 @@ cypress/
     ├── commands.js   # getByTestId, getAlert, visitAsLoggedUser
     ├── factories.js  # newUser, newAdministrator, newProduct
     └── messages.js   # Mensagens da API, exatamente como o ServeRest retorna
+bug-reports/          # Um relatório por defeito ou melhoria, com prints
 ```
 
 Os specs são numerados de acordo com as tabelas abaixo. A numeração só facilita a leitura; nenhum spec depende de outro.
@@ -144,25 +145,35 @@ Os títulos dos testes no código estão em inglês; aqui eles aparecem descrito
 
 Estes pontos apareceram em testes exploratórios e na análise do comportamento do frontend. Eles estão **documentados aqui em vez de automatizados**: um teste esperando o comportamento correto falharia sempre, e um teste esperando o comportamento atual aprovaria o defeito.
 
+Cada item com relatório tem uma pasta em [`bug-reports/`](bug-reports/) com passos para reproduzir, resultado esperado e obtido, requisições e prints.
+
+| ID | Título | Tipo | Severidade | Prioridade |
+|----|--------|------|------------|------------|
+| [BUG-001](bug-reports/BUG-001-login-retry-sends-empty-credentials/) | O login envia credenciais vazias na segunda tentativa | Defeito | Média | Média |
+| [BUG-002](bug-reports/BUG-002-self-delete-warning-needs-second-click/) | O aviso ao excluir o próprio usuário só aparece no segundo clique | Defeito | Baixa | Baixa |
+| BUG-003 | Senhas dos usuários armazenadas e expostas em texto puro | Defeito | Crítica | Alta |
+| [IMP-001](bug-reports/IMP-001-regular-user-can-open-admin-product-form/) | Usuário comum consegue abrir páginas de admin pela URL | Melhoria | — | Média |
+| IMP-002 | O alerta de sucesso não é anunciado por leitores de tela | Melhoria | — | Baixa |
+
 ### Defeitos
 
-**1. O formulário de login envia valores vazios depois de uma tentativa com erro**
-Em `/login`, informe um email cadastrado e uma senha errada e clique em **Entrar**: aparece "Email e/ou senha inválidos", como esperado. Clique em **Entrar** de novo sem mexer nos campos: agora aparecem "Email é obrigatório" e "Password é obrigatório", embora os dois campos continuem mostrando o que foi digitado. O usuário precisa digitar tudo de novo.
-*Causa provável:* depois do erro, o formulário reinicia o estado interno, mas os campos continuam exibindo o texto antigo, então o próximo envio vai vazio. Os formulários de cadastro de usuário e de produto usam o mesmo padrão e podem ter o mesmo problema (não verificado).
+**BUG-001. O login envia credenciais vazias na segunda tentativa**
+Em `/login`, informe um email cadastrado e uma senha errada e clique em **Entrar**: aparece "Email e/ou senha inválidos", como esperado. Clique em **Entrar** de novo sem mexer nos campos: o `POST /login` vai com o corpo vazio, a API responde 400 e aparecem "Email é obrigatório" e "Password é obrigatório", embora os dois campos continuem mostrando o que foi digitado. O usuário precisa digitar tudo de novo.
+*Causa provável:* depois do erro, o formulário reinicia o estado interno, mas os campos continuam exibindo o texto antigo. Os formulários de cadastro de usuário e de produto usam o mesmo padrão e podem ter o mesmo problema (não verificado).
 
-**2. O botão "Excluir" da listagem de usuários só funciona no segundo clique**
-Em `/admin/listarusuarios`, o primeiro clique em **Excluir** não faz nada; a ação só acontece no segundo clique. Observado na linha do próprio admin logado, onde o resultado esperado é a mensagem "Não é possível excluir o próprio usuário!".
+**BUG-002. O aviso ao excluir o próprio usuário só aparece no segundo clique**
+Em `/admin/listarusuarios`, o primeiro clique em **Excluir** na linha do próprio admin logado não faz nada; a mensagem "Não é possível excluir o próprio usuário!" só aparece no segundo clique, mesmo depois de recarregar a página. Nas linhas de outros usuários, o **Excluir** funciona no primeiro clique.
+
+**BUG-003. Senhas dos usuários armazenadas e expostas em texto puro**
+A listagem de usuários do admin mostra a senha de todos, e o `GET /usuarios` retorna o campo `password` legível, o que indica que as senhas são guardadas sem hash. O ServeRest é uma aplicação de treino, mas num produto real isso seria uma falha de segurança grave.
 
 ### Melhorias
 
-**3. Usuário comum consegue abrir páginas de admin pela URL**
-A proteção de rotas do frontend só verifica se existe um token de sessão, não o perfil do usuário. Um usuário comum que digita `/admin/cadastrarprodutos` vê o formulário de admin. Nenhum dado pode ser alterado, porque a API responde 403 ("Rota exclusiva para administradores"), regra coberta pelo cenário 2 de API. Sugestão: redirecionar para `/home` o usuário comum que abrir uma rota `/admin/*`.
+**IMP-001. Usuário comum consegue abrir páginas de admin pela URL**
+A proteção de rotas do frontend só verifica se existe um token de sessão, não o perfil do usuário. Um usuário comum que digita `/admin/cadastrarprodutos` vê o formulário e o menu de admin. Nenhum dado pode ser alterado, porque a API responde 403 ("Rota exclusiva para administradores"), regra coberta pelo cenário 2 de API. Sugestão: redirecionar para `/home` o usuário comum que abrir uma rota `/admin/*`.
 
-**4. O alerta de sucesso não é anunciado por leitores de tela**
+**IMP-002. O alerta de sucesso não é anunciado por leitores de tela**
 Os alertas de erro têm `role="alert"`, mas o alerta de sucesso ("Cadastro realizado com sucesso") não tem role, então leitores de tela não o anunciam. Sugestão: adicionar `role="status"`.
-
-**5. Senhas dos usuários exibidas em texto puro**
-A listagem de usuários do admin mostra a senha de todos, e o `GET /usuarios` retorna o campo `password`. Como o ServeRest é uma aplicação de treino, isso pode ser intencional, mas num produto real seria um problema de segurança.
 
 ---
 
