@@ -89,7 +89,7 @@ Spec files are numbered to match the tables below. The numbers only make the sui
 
 ## Test scenarios
 
-**How to read this section:** each `describe` block is one **test scenario** (a feature, flow or business rule), and each `it` inside it is one **test case**. That gives 10 scenarios and 26 test cases in total.
+**How to read this section:** each `describe` block is one **test scenario** (a feature, flow or business rule), and each `it` inside it is one **test case**. That gives 10 scenarios and 29 test cases in total (14 API and 15 frontend).
 
 ### API (https://serverest.dev)
 
@@ -108,7 +108,7 @@ Spec files are numbered to match the tables below. The numbers only make the sui
 | 1 | **User registration**<br>`frontend/01-user-registration.cy.js` | • Registers a new user, shows the success message and redirects to `/home` | First contact of a new customer with the store. |
 | 2 | **Login by profile**<br>`frontend/02-login-by-profile.cy.js` | • Administrator is redirected to `/admin/home`<br>• Regular user is redirected to `/home`<br>• Wrong password shows an error<br>• Unregistered email shows an error<br>• Empty password shows a validation message<br>• Empty email and password show both validation messages | The UI decides where each profile lands. A wrong redirect exposes the wrong screens or locks users out. |
 | 3 | **Admin product registration**<br>`frontend/03-admin-product-registration.cy.js` | • Registers a product and it appears in the product list<br>• Duplicate product name shows an error and stays on the form | Main admin task; checks the form, the API call and the list together. |
-| 4 | **Shopping list**<br>`frontend/04-shopping-list.cy.js` | • Searches a product and adds it to the shopping list | The main customer journey: find a product and add it to the list. |
+| 4 | **Shopping list**<br>`frontend/04-shopping-list.cy.js` | • Searches a product and adds it to the shopping list<br>• Increasing the quantity updates the total and the price<br>• Decreasing the quantity updates the total and the price<br>• Clearing the list shows the empty list message | The main customer journey: find a product, add it to the list and adjust the quantity with the right price. |
 | 5 | **Admin user management**<br>`frontend/05-admin-user-management.cy.js` | • Registers a new administrator and it appears in the user list as admin<br>• Registers a new regular user and it appears in the user list as regular | An admin creating another admin is a sensitive action; the test checks that the profile is saved as chosen. |
 
 ---
@@ -125,7 +125,7 @@ Spec files are numbered to match the tables below. The numbers only make the sui
 
 **Waiting on the network, not on time.** Where a UI action calls the API, the test intercepts the request and waits for it (`cy.intercept` + `cy.wait`), then checks the status code. There are no fixed `cy.wait(ms)` calls.
 
-**Selectors.** `data-testid` first (`cy.getByTestId`). Error messages are found by `[role="alert"]` (`cy.getAlert`), which is how the app exposes them to assistive technology. Where the app has neither (product cards, user list rows), the selector is kept inside the page object so it changes in one place.
+**Selectors.** `data-testid` first (`cy.getByTestId`). Error messages are found by `[role="alert"]` (`cy.getAlert`), which is how the app exposes them to assistive technology. Where the app has neither, the selectors used in actions (the product card on the home page, a user's row in the user list) are kept in the page object so they change in one place. A few one-off checks on the list tables stay in the spec itself: the product name in a table cell and the **Administrador** column, found by its position. The column-by-position lookup is the most fragile selector in the suite and would be the first to move into a page object.
 
 **API messages stay in Portuguese.** Payload fields, routes and messages are the API contract, so they are kept exactly as ServeRest defines them (`nome`, `administrador`, `/usuarios`, `"Cadastro realizado com sucesso"`). They live in `support/messages.js` because the same message is checked in API and UI tests. Everything else (code, test titles, commits, this README) is in English.
 
