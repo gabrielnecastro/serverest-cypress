@@ -89,7 +89,7 @@ Os specs são numerados de acordo com as tabelas abaixo. A numeração só facil
 
 ## Cenários de teste
 
-**Como ler esta seção:** cada bloco `describe` é um **cenário de teste** (uma funcionalidade, fluxo ou regra de negócio) e cada `it` dentro dele é um **caso de teste**. São 10 cenários e 26 casos de teste no total.
+**Como ler esta seção:** cada bloco `describe` é um **cenário de teste** (uma funcionalidade, fluxo ou regra de negócio) e cada `it` dentro dele é um **caso de teste**. São 10 cenários e 29 casos de teste no total (14 de API e 15 de frontend).
 
 Os títulos dos testes no código estão em inglês; aqui eles aparecem descritos em português.
 
@@ -110,7 +110,7 @@ Os títulos dos testes no código estão em inglês; aqui eles aparecem descrito
 | 1 | **Cadastro de usuário**<br>`frontend/01-user-registration.cy.js` | • Cadastra um novo usuário, mostra a mensagem de sucesso e redireciona para `/home` | Primeiro contato de um novo cliente com a loja. |
 | 2 | **Login por perfil**<br>`frontend/02-login-by-profile.cy.js` | • Administrador é redirecionado para `/admin/home`<br>• Usuário comum é redirecionado para `/home`<br>• Senha errada mostra erro<br>• Email não cadastrado mostra erro<br>• Senha vazia mostra mensagem de validação<br>• Email e senha vazios mostram as duas mensagens de validação | A interface decide onde cada perfil cai. Um redirecionamento errado expõe telas indevidas ou bloqueia o usuário. |
 | 3 | **Cadastro de produto pelo administrador**<br>`frontend/03-admin-product-registration.cy.js` | • Cadastra um produto e ele aparece na listagem<br>• Nome de produto duplicado mostra erro e mantém o usuário no formulário | Principal tarefa do administrador; valida formulário, chamada à API e listagem juntos. |
-| 4 | **Lista de compras**<br>`frontend/04-shopping-list.cy.js` | • Pesquisa um produto e adiciona à lista de compras | A jornada principal do cliente: encontrar um produto e adicioná-lo à lista. |
+| 4 | **Lista de compras**<br>`frontend/04-shopping-list.cy.js` | • Pesquisa um produto e adiciona à lista de compras<br>• Aumentar a quantidade atualiza o total e o preço<br>• Diminuir a quantidade atualiza o total e o preço<br>• Limpar a lista mostra a mensagem de lista vazia | A jornada principal do cliente: encontrar um produto, adicioná-lo à lista e ajustar a quantidade com o preço correto. |
 | 5 | **Gestão de usuários pelo administrador**<br>`frontend/05-admin-user-management.cy.js` | • Cadastra um novo administrador, que aparece na listagem como admin<br>• Cadastra um novo usuário comum, que aparece na listagem como não admin | Um admin criando outro admin é uma ação sensível; o teste confere que o perfil é salvo como escolhido. |
 
 ---
@@ -127,7 +127,7 @@ Os títulos dos testes no código estão em inglês; aqui eles aparecem descrito
 
 **Esperar pela rede, não pelo tempo.** Quando uma ação na interface chama a API, o teste intercepta a requisição e espera por ela (`cy.intercept` + `cy.wait`), depois confere o status code. Não há `cy.wait(ms)` fixo.
 
-**Seletores.** `data-testid` em primeiro lugar (`cy.getByTestId`). Mensagens de erro são buscadas por `[role="alert"]` (`cy.getAlert`), que é como a aplicação as expõe para tecnologias assistivas. Onde a aplicação não tem nenhum dos dois (cards de produto, linhas da listagem de usuários), o seletor fica dentro do page object, para mudar num lugar só.
+**Seletores.** `data-testid` em primeiro lugar (`cy.getByTestId`). Mensagens de erro são buscadas por `[role="alert"]` (`cy.getAlert`), que é como a aplicação as expõe para tecnologias assistivas. Onde a aplicação não tem nenhum dos dois, os seletores usados nas ações (o card de produto na home, a linha de um usuário na listagem) ficam no page object, para mudar num lugar só. Algumas verificações pontuais nas tabelas de listagem ficam no próprio spec: o nome do produto numa célula e a coluna **Administrador**, encontrada pela posição. A coluna pela posição é o seletor mais frágil da suíte e seria o primeiro a ir para o page object.
 
 **Mensagens da API em português.** Campos do payload, rotas e mensagens são o contrato da API, então ficam exatamente como o ServeRest define (`nome`, `administrador`, `/usuarios`, `"Cadastro realizado com sucesso"`). Elas ficam em `support/messages.js` porque a mesma mensagem é verificada em testes de API e de interface. Todo o resto (código, títulos dos testes, commits) está em inglês.
 
