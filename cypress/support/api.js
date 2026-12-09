@@ -21,3 +21,12 @@ export const createUserAndLogin = (user) => {
       return response.body.authorization;
     });
 };
+
+export const createProduct = (token, product) => {
+  return apiRequest("POST", "/produtos", { body: product, token }).then(
+    (response) => {
+      expect(response.status).to.eq(201);
+      return response.body._id;
+    },
+  );
+};
