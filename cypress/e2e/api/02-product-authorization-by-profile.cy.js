@@ -33,6 +33,7 @@ describe("API - Product authorization by profile", () => {
   it("should not allow creation of a product without a token", () => {
     const product = newProduct();
 
+    // No token: the request goes without an Authorization header
     apiRequest("POST", "/produtos", { body: product }).then((response) => {
       expect(response.status).to.eq(401);
       expect(response.body.message).to.eq(MESSAGES.invalidToken);

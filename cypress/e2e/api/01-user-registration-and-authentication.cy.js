@@ -16,6 +16,7 @@ describe("API - User registration and authentication", () => {
 
     it("should not create a user with an email already in use", () => {
       const existingUser = newUser();
+      // Only the email repeats: the rule is about the email, not the whole payload
       const duplicateUser = newUser({ email: existingUser.email });
 
       apiRequest("POST", "/usuarios", { body: existingUser }).then(
