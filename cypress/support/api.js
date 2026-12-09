@@ -8,10 +8,15 @@ export const apiRequest = (method, path, { body, token } = {}) => {
   });
 };
 
+export const createUser = (user) => {
+  return apiRequest("POST", "/usuarios", { body: user }).then((response) => {
+    expect(response.status).to.eq(201);
+  });
+};
+
 export const createUserAndLogin = (user) => {
-  return apiRequest("POST", "/usuarios", { body: user })
-    .then((response) => {
-      expect(response.status).to.eq(201);
+  return createUser(user)
+    .then(() => {
       return apiRequest("POST", "/login", {
         body: { email: user.email, password: user.password },
       });
